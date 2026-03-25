@@ -120,7 +120,7 @@ def validate_excel_onelake(req: func.HttpRequest) -> func.HttpResponse:
     summary = build_summary(results)
 
     # Upload result to OneLake (input-excels/x.xlsx → output-excels/x.xlsx)
-    output_path = file_path.replace("input-excels/", "output-excels/", 1)
+    output_path = file_path.replace("excel-input/", "excel-output/", 1)
     try:
         upload_file(workspace_id, lakehouse_id, output_path, output_bytes)
     except Exception:

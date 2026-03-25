@@ -94,7 +94,7 @@ def validate_excel_onelake(workspaceId: str, lakehouseId: str, filePath: str) ->
     output_bytes = save_workbook(wb)
     summary = build_summary(results)
 
-    output_path = filePath.replace("input-excels/", "output-excels/", 1)
+    output_path = filePath.replace("excel-input/", "excel-output/", 1)
     try:
         upload_file(workspaceId, lakehouseId, output_path, output_bytes)
     except Exception:

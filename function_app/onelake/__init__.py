@@ -33,7 +33,7 @@ def download_file(workspace_id: str, lakehouse_id: str, file_path: str) -> bytes
     file_path = _normalize_path(file_path)
     client = _get_service_client()
     fs_client = client.get_file_system_client(workspace_id)
-    full_path = f"{lakehouse_id}.Lakehouse/Files/{file_path}"
+    full_path = f"{lakehouse_id}/Files/{file_path}"
     file_client = fs_client.get_file_client(full_path)
 
     logging.info("OneLake: downloading '%s' from workspace=%s, lakehouse=%s",
@@ -55,7 +55,7 @@ def upload_file(workspace_id: str, lakehouse_id: str, file_path: str, data: byte
     file_path = _normalize_path(file_path)
     client = _get_service_client()
     fs_client = client.get_file_system_client(workspace_id)
-    full_path = f"{lakehouse_id}.Lakehouse/Files/{file_path}"
+    full_path = f"{lakehouse_id}/Files/{file_path}"
     file_client = fs_client.get_file_client(full_path)
 
     logging.info("OneLake: uploading '%s' (%d bytes) to workspace=%s, lakehouse=%s",
