@@ -1,0 +1,13 @@
+# Excel manipulation with formatting (colors, comments, styles)
+openpyxl>=3.1.0
+
+# Azure Data Lake (OneLake access via ADLS Gen2 API)
+azure-storage-file-datalake>=12.14.0
+
+# Azure authentication (fallback for local dev)
+azure-identity>=1.15.0
+
+# Testing
+pytest>=8.0.0
+
+fabric-user-data-functions ~= 1.0

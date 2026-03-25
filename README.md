@@ -1,37 +1,62 @@
-# Excel Validation PoC — Azure Function + Fabric
+# Excel Validation PoC — Fabric User Data Function
 
-Hybrid architecture proof-of-concept: **Microsoft Fabric** orchestrates, **Azure Functions** executes low-latency Excel validation.
+Excel validation running natively within **Microsoft Fabric** as a **User Data Function (UDF)**, with fallback to Azure Function App.
 
 ## Architecture
 
 ```
-Fabric Pipeline ──▶ Blob Storage (input-excels/) ──▶ Azure Function ──▶ Blob Storage (output-excels/)
-                                                          │
-                    Client (curl/Postman) ──POST──▶ HTTP Trigger ──▶ Validated Excel response
+┌─────────────────────────────────────────────────────────────┐
+│  Option A: Fabric User Data Function (recommended)          │
+│                                                             │
+│  Client/Pipeline ──POST──▶ Fabric UDF (excelValidation)    │
+│                                ├── Validate Excel           │
+│                                └── Return marked .xlsx      │
+│                                                             │
+│  OneLake variant:                                           │
+│  Pipeline ──POST──▶ Fabric UDF (excelValidationOneLake)    │
+│                        ├── Read from OneLake                │
+│                        ├── Validate                         │
+│                        └── Write result to OneLake          │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│  Option B: Azure Function App (legacy)                      │
+│                                                             │
+│  Fabric Pipeline ──▶ Blob Storage ──▶ Azure Function ──▶ …│
+│  Client ──POST──▶ HTTP Trigger ──▶ Validated Excel          │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-## Quick Start (DevContainer)
+## Quick Start — Fabric UDF
 
 1. **Open in DevContainer** — VS Code will build the environment automatically
 2. **Generate sample data**:
    ```bash
+   cd user_data_function && python -m tests.generate_sample
+   ```
+3. **Run tests** (logic tests run locally without Fabric):
+   ```bash
+   cd user_data_function && pytest tests/ -v
+   ```
+4. **Deploy to Fabric** — Copy the contents of `user_data_function/` into your
+   Fabric User Data Function `excelValidation` via the Fabric portal or API.
+
+## Quick Start — Azure Function App (legacy)
+
+1. **Generate sample data**:
+   ```bash
    cd function_app && python -m tests.generate_sample
    ```
-3. **Run tests**:
+2. **Run tests**:
    ```bash
    cd function_app && pytest tests/ -v
    ```
-4. **Start locally** (requires Azurite running):
+3. **Start locally** (requires Azurite):
    ```bash
-   # Terminal 1: Start Azurite
    azurite --silent --location /tmp/azurite
-
-   # Terminal 2: Create containers and start function
-   az storage container create -n input-excels --connection-string "UseDevelopmentStorage=true"
-   az storage container create -n output-excels --connection-string "UseDevelopmentStorage=true"
    cd function_app && func start
    ```
-5. **Test HTTP trigger**:
+4. **Test HTTP trigger**:
    ```bash
    curl -X POST http://localhost:7071/api/validate-excel \
      --data-binary @tests/sample_data/test_input.xlsx \
@@ -42,22 +67,31 @@ Fabric Pipeline ──▶ Blob Storage (input-excels/) ──▶ Azure Function 
 ## Project Structure
 
 ```
-function_app/
-├── function_app.py            # Entry point — HTTP + Blob triggers
-├── host.json                  # Azure Functions host config
-├── local.settings.json        # Local settings (Azurite)
+user_data_function/              # ← Fabric User Data Function (recommended)
+├── main.py                      # Entry point — Fabric UDF with HTTP routes
+├── requirements.txt             # Dependencies (no azure-functions SDK needed)
 ├── validators/
-│   ├── rules.py               # Validation rule definitions
-│   └── engine.py              # Engine: applies rules on workbook
+│   ├── rules.py                 # Validation rule definitions
+│   └── engine.py                # Engine: applies rules on workbook
 ├── excel/
-│   └── processor.py           # Load, mark and serialize Excel
+│   └── processor.py             # Load, mark and serialize Excel
+├── onelake/
+│   └── __init__.py              # OneLake client (Fabric-native auth)
 └── tests/
-    ├── generate_sample.py     # Generate sample Excel with errors
-    ├── test_rules.py          # Unit tests for rules + engine
-    ├── test_processor.py      # Processor + end-to-end tests
-    └── sample_data/           # Generated test files
+    ├── generate_sample.py       # Generate sample Excel with errors
+    ├── test_rules.py            # Unit tests for rules + engine
+    ├── test_processor.py        # Processor + end-to-end tests
+    └── sample_data/             # Generated test files
+
+function_app/                    # ← Azure Function App (legacy)
+├── function_app.py              # Entry point — HTTP + Blob triggers
+├── host.json                    # Azure Functions host config
+├── local.settings.json          # Local settings (Azurite)
+├── validators/ excel/ onelake/  # Same business logic
+└── tests/                       # Same tests
+
 infra/
-└── deploy.sh                  # Azure CLI deployment script
+└── deploy.sh                    # Azure CLI deployment script (Function App)
 ```
 
 ## Validation Rules

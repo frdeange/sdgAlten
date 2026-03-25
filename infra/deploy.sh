@@ -18,7 +18,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # ── Configuration (override with environment variables) ─────────────
 RESOURCE_GROUP="${RESOURCE_GROUP:-RG-SDGAlten}"
-FUNCTION_APP="${FUNCTION_APP:-sdgalten-afunction}"
+FUNCTION_APP="${FUNCTION_APP:-sdgalten-excelFunction}"
 
 echo "=== Excel Validator PoC — Code Deployment ==="
 echo "Resource Group : $RESOURCE_GROUP"

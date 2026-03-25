@@ -1,0 +1,69 @@
+{
+    "Runtime": "PYTHON",
+    "FunctionsMetadata": [
+        {
+            "name": "validate_excel",
+            "bindings": [
+                {
+                    "name": "req",
+                    "type": "httpTrigger",
+                    "direction": "In",
+                    "authLevel": "Anonymous",
+                    "methods": [
+                        "POST"
+                    ]
+                }
+            ],
+            "scriptFile": "function_app.py",
+            "fabricProperties": {
+                "fabricMetadataSchemaVersion": "1.1.0",
+                "fabricFunctionReturnType": "str",
+                "fabricFunctionParameters": [
+                    {
+                        "name": "file_base64",
+                        "dataType": "str",
+                        "hasDefaultValue": false
+                    }
+                ]
+            },
+            "functionCode": "@udf.function()\ndef validate_excel(file_base64: str) -> str:\n    logging.info(\"Fabric UDF: validate_excel invoked.\")\n    ..."
+        },
+        {
+            "name": "validate_excel_onelake",
+            "bindings": [
+                {
+                    "name": "req",
+                    "type": "httpTrigger",
+                    "direction": "In",
+                    "authLevel": "Anonymous",
+                    "methods": [
+                        "POST"
+                    ]
+                }
+            ],
+            "scriptFile": "function_app.py",
+            "fabricProperties": {
+                "fabricMetadataSchemaVersion": "1.1.0",
+                "fabricFunctionReturnType": "str",
+                "fabricFunctionParameters": [
+                    {
+                        "name": "workspace_id",
+                        "dataType": "str",
+                        "hasDefaultValue": false
+                    },
+                    {
+                        "name": "lakehouse_id",
+                        "dataType": "str",
+                        "hasDefaultValue": false
+                    },
+                    {
+                        "name": "file_path",
+                        "dataType": "str",
+                        "hasDefaultValue": false
+                    }
+                ]
+            },
+            "functionCode": "@udf.function()\ndef validate_excel_onelake(workspace_id: str, lakehouse_id: str, file_path: str) -> str:\n    logging.info(\"Fabric UDF: validate_excel_onelake invoked.\")\n    ..."
+        }
+    ]
+}

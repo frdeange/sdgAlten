@@ -7,6 +7,9 @@ openpyxl>=3.1.0
 # Azure Blob Storage interaction
 azure-storage-blob>=12.19.0
 
+# Azure Data Lake (OneLake access via ADLS Gen2 API)
+azure-storage-file-datalake>=12.14.0
+
 # Azure authentication (DefaultAzureCredential)
 azure-identity>=1.15.0
 
